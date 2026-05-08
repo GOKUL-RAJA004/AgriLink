@@ -1,4 +1,5 @@
 import { Routes, Route, Navigate } from 'react-router-dom'
+import { SpeedInsights } from '@vercel/speed-insights/react'
 import { useApp } from './context/AppContext'
 import Layout from './components/Layout'
 import Home from './pages/Home'
@@ -16,27 +17,33 @@ export default function App() {
 
   if (!isLoggedIn) {
     return (
-      <Routes>
-        <Route path="/login" element={<Login />} />
-        <Route path="*" element={<Navigate to="/login" replace />} />
-      </Routes>
+      <>
+        <Routes>
+          <Route path="/login" element={<Login />} />
+          <Route path="*" element={<Navigate to="/login" replace />} />
+        </Routes>
+        <SpeedInsights />
+      </>
     )
   }
 
   return (
-    <Layout>
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/machines" element={<MachineRental />} />
-        <Route path="/workers" element={<LaborHiring />} />
-        <Route path="/crops" element={<CropSelling />} />
-        <Route path="/learn" element={<Learning />} />
-        <Route path="/chat" element={<Chat />} />
-        <Route path="/chat/:id" element={<Chat />} />
-        <Route path="/profile" element={<Profile />} />
-        <Route path="/map" element={<MapView />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-    </Layout>
+    <>
+      <Layout>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/machines" element={<MachineRental />} />
+          <Route path="/workers" element={<LaborHiring />} />
+          <Route path="/crops" element={<CropSelling />} />
+          <Route path="/learn" element={<Learning />} />
+          <Route path="/chat" element={<Chat />} />
+          <Route path="/chat/:id" element={<Chat />} />
+          <Route path="/profile" element={<Profile />} />
+          <Route path="/map" element={<MapView />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </Layout>
+      <SpeedInsights />
+    </>
   )
 }
