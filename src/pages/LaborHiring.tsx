@@ -70,60 +70,76 @@ export default function LaborHiring() {
       )}
 
       <div className="search-bar">
-        <Search size={18} color="var(--text-secondary)" />
-        <input placeholder={t('search')} value={search} onChange={e => setSearch(e.target.value)} />
+        <Search size={20} color="var(--primary)" />
+        <input placeholder="Search workers, skills..." value={search} onChange={e => setSearch(e.target.value)} />
       </div>
 
-      <div style={{ display: 'flex', gap: 6, marginBottom: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-        <ArrowUpDown size={14} color="var(--text-secondary)" />
-        <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{t('sortBy')}:</span>
-        {([['distance', t('nearest')], ['wage', t('cheapest')], ['rating', t('topRated')], ['experience', 'Exp']] as [SortKey, string][]).map(([key, label]) => (
-          <button key={key} className={`filter-chip ${sort === key ? 'active' : ''}`} style={{ padding: '4px 10px', fontSize: '0.75rem' }} onClick={() => setSort(key)}>{label}</button>
+      <div className="sort-row">
+        <span className="sort-label"><ArrowUpDown size={16} /> {t('sortBy')}:</span>
+        {([['distance', t('nearest')], ['wage', t('cheapest')], ['rating', t('topRated')], ['experience', 'Experience']] as [SortKey, string][]).map(([key, label]) => (
+          <button key={key} className={`filter-chip ${sort === key ? 'active' : ''}`} onClick={() => setSort(key)}>
+            {label}
+          </button>
         ))}
       </div>
 
       <div className="filter-row">
         {locs.map(l => (
           <button key={l} className={`filter-chip ${locationFilter === l ? 'active' : ''}`} onClick={() => setLocationFilter(l)}>
-            {l === 'all' ? <><MapPin size={12} /> All</> : l}
+            {l === 'all' ? <><MapPin size={16} /> All Locations</> : l}
           </button>
         ))}
       </div>
+
       <div className="filter-row">
         {skills.map(s => (
           <button key={s} className={`filter-chip ${skillFilter === s ? 'active' : ''}`} onClick={() => setSkillFilter(s)}>
-            {s === 'all' ? <><Briefcase size={12} /> All Skills</> : s}
+            {s === 'all' ? <><Briefcase size={16} /> All Skills</> : s}
           </button>
         ))}
       </div>
 
-      <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 8 }}>{t('showing')} {filtered.length} {t('results')}</p>
+      <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', marginBottom: 16, fontWeight: 600 }}>{t('showing')} {filtered.length} {t('results')}</p>
 
       {filtered.length === 0 && <div className="empty-state"><p>{t('noResults')}</p></div>}
 
-      {filtered.map((w, i) => (
-        <div key={w.id} className="list-card" style={{ animationDelay: `${Math.min(i, 10) * 0.03}s` }}>
-          <LazyImg src={w.avatar} alt={`${w.name} - worker`} className="avatar-img" />
-          <div className="info">
-            <h3 style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-              {w.name} {w.rating >= 4.8 && <Trophy size={14} color="#E65100" />}
-            </h3>
-            <div className="meta">
-              <span style={{ display: 'flex', alignItems: 'center', gap: 3 }}><MapPin size={12} /> {w.distance} {t('km')} · {w.location}</span>
-              <span className="stars" style={{ display: 'flex', alignItems: 'center', gap: 3 }}><Star size={12} fill="#FFC107" /> {w.rating}</span>
-              <span style={{ display: 'flex', alignItems: 'center', gap: 3 }}><Briefcase size={12} /> {w.completedJobs}</span>
+      <div className="workers-grid" style={{ marginTop: 24 }}>
+        {filtered.map((w, i) => (
+          <div key={w.id} className="worker-card" style={{ animationDelay: `${Math.min(i, 10) * 0.03}s` }}>
+            <img src={w.avatar} alt={w.name} className="worker-avatar" loading="lazy" />
+            <div className="worker-info">
+              <h3 style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4 }}>
+                {w.name} {w.rating >= 4.8 && <Trophy size={14} color="#E65100" />}
+              </h3>
+              <p className="worker-skill">{w.skills[0]}</p>
+              <div className="worker-meta" style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                <div style={{ display: 'flex', justifyContent: 'center', gap: 16 }}>
+                  <span><IndianRupee size={14} />{w.dailyWage}{t('perDay')}</span>
+                  <span><MapPin size={14} />{w.location}</span>
+                </div>
+                <div style={{ color: 'var(--text-secondary)', fontSize: '0.85rem' }}>
+                  Distance: {w.distance} {t('km')}
+                </div>
+              </div>
+              <div className="worker-rating">
+                <Star size={14} fill="#f59e0b" color="#f59e0b" />{w.rating}
+              </div>
+              <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 4, margin: '8px 0 16px' }}>
+                {w.skills.slice(0, 2).map(s => <span key={s} style={{ background: 'var(--primary-light)', color: 'var(--primary)', padding: '2px 8px', borderRadius: 12, fontSize: '0.7rem', fontWeight: 600 }}>{s}</span>)}
+                {w.skills.length > 2 && <span style={{ background: 'var(--border)', color: 'var(--text-secondary)', padding: '2px 8px', borderRadius: 12, fontSize: '0.7rem', fontWeight: 600 }}>+{w.skills.length - 2}</span>}
+              </div>
+              <button 
+                className="btn-hire" 
+                disabled={!w.available}
+                style={!w.available ? { background: '#f3f4f6', color: '#9ca3af', cursor: 'not-allowed' } : {}}
+                onClick={() => setSelected(w)}
+              >
+                {w.available ? t('hire') : t('unavailable')}
+              </button>
             </div>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, margin: '4px 0' }}>
-              {w.skills.slice(0, 3).map(s => <span key={s} className="tag tag-green" style={{ fontSize: '0.65rem' }}>{s}</span>)}
-            </div>
-            <div className="price-tag">₹{w.dailyWage}/day · {w.experience} {t('experience')}</div>
           </div>
-          <div className="actions">
-            <span className={`tag ${w.available ? 'tag-green' : 'tag-red'}`}>{w.available ? t('available') : t('unavailable')}</span>
-            {w.available && <button className="btn btn-primary btn-sm" style={{ marginTop: 8 }} onClick={() => setSelected(w)}>{t('hire')}</button>}
-          </div>
-        </div>
-      ))}
+        ))}
+      </div>
 
       {/* ═══ HIRE MODAL WITH TIME SLOTS ═══ */}
       {selected && !showSuccess && (

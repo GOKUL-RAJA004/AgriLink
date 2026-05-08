@@ -2,7 +2,7 @@ import { useState, useMemo } from 'react'
 import { useApp } from '../context/AppContext'
 import { machines } from '../data/mockData'
 import type { Machine } from '../types'
-import { Search, MapPin, Star, Calendar, Clock, CheckCircle, X, Filter, ArrowUpDown, Sparkles, Trophy, AlertTriangle, Tractor, Info } from 'lucide-react'
+import { Search, MapPin, Star, Calendar, Clock, CheckCircle, X, Filter, ArrowUpDown, Sparkles, Trophy, AlertTriangle, Tractor, Info, IndianRupee } from 'lucide-react'
 
 const LazyImg = ({ src, alt, className }: { src: string; alt: string; className?: string }) => (
   <img src={src} alt={alt} className={className} loading="lazy" onLoad={e => (e.target as HTMLElement).classList.add('loaded')} />
@@ -82,54 +82,77 @@ export default function MachineRental() {
       )}
 
       <div className="search-bar">
-        <Search size={18} color="var(--text-secondary)" />
-        <input placeholder={t('search')} value={search} onChange={e => setSearch(e.target.value)} />
+        <Search size={20} color="var(--primary)" />
+        <input placeholder="Search machines, tools..." value={search} onChange={e => setSearch(e.target.value)} />
       </div>
 
-      <div style={{ display: 'flex', gap: 6, marginBottom: 8, alignItems: 'center' }}>
-        <ArrowUpDown size={14} color="var(--text-secondary)" />
-        <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginRight: 4 }}>{t('sortBy')}:</span>
+      <div className="sort-row">
+        <span className="sort-label"><ArrowUpDown size={16} /> {t('sortBy')}:</span>
         {([['distance', t('nearest')], ['price', t('cheapest')], ['rating', t('topRated')]] as [SortKey, string][]).map(([key, label]) => (
-          <button key={key} className={`filter-chip ${sort === key ? 'active' : ''}`} style={{ padding: '4px 10px', fontSize: '0.75rem' }} onClick={() => setSort(key)}>{label}</button>
+          <button key={key} className={`filter-chip ${sort === key ? 'active' : ''}`} onClick={() => setSort(key)}>
+            {label}
+          </button>
+        ))}
+      </div>
+
+      <div className="filter-row">
+        {locs.map(l => (
+          <button key={l} className={`filter-chip ${locationFilter === l ? 'active' : ''}`} onClick={() => setLocationFilter(l)}>
+            {l === 'all' ? <><MapPin size={16} /> All Locations</> : l}
+          </button>
         ))}
       </div>
 
       <div className="filter-row">
         {types.map(tp => (
-          <button key={tp.key} className={`filter-chip ${filter === tp.key ? 'active' : ''}`} onClick={() => setFilter(tp.key)}>{tp.icon} {tp.label}</button>
-        ))}
-      </div>
-      <div className="filter-row">
-        {locs.map(l => (
-          <button key={l} className={`filter-chip ${locationFilter === l ? 'active' : ''}`} onClick={() => setLocationFilter(l)}>
-            {l === 'all' ? <><MapPin size={12} /> All</> : l}
+          <button key={tp.key} className={`filter-chip ${filter === tp.key ? 'active' : ''}`} onClick={() => setFilter(tp.key)}>
+            {tp.key === 'all' ? <><Filter size={16} /> All Machines</> : tp.label}
           </button>
         ))}
       </div>
 
-      <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 8 }}>{t('showing')} {filtered.length} {t('results')}</p>
+      <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', marginBottom: 16, fontWeight: 600 }}>{t('showing')} {filtered.length} {t('results')}</p>
 
       {filtered.length === 0 && <div className="empty-state"><p>{t('noResults')}</p></div>}
 
-      {filtered.map((m, i) => (
-        <div key={m.id} className="list-card" style={{ animationDelay: `${Math.min(i, 10) * 0.03}s` }}>
-          <div className="img-hover-zoom"><LazyImg src={m.image} alt={`${m.name} for rent`} className="card-img" /></div>
-          <div className="info">
-            <h3 style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-              {m.name} {m.rating >= 4.8 && <Trophy size={14} color="#E65100" />}
-            </h3>
-            <div className="meta">
-              <span style={{ display: 'flex', alignItems: 'center', gap: 3 }}><MapPin size={12} /> {m.distance} {t('km')} · {m.location}</span>
-              <span className="stars" style={{ display: 'flex', alignItems: 'center', gap: 3 }}><Star size={12} fill="#FFC107" /> {m.rating}</span>
+      <div className="machines-grid" style={{ marginTop: 24 }}>
+        {filtered.map((m, i) => (
+          <div key={m.id} className="machine-card" style={{ animationDelay: `${Math.min(i, 10) * 0.03}s` }}>
+            <div className="machine-card-img">
+              <LazyImg src={m.image} alt={m.name} />
+              <span className={`availability-badge ${m.available ? 'available' : ''}`} style={m.available ? {} : { background: '#EF4444' }}>
+                {m.available ? t('available') : t('unavailable')}
+              </span>
             </div>
-            <div className="price-tag">₹{m.pricePerHour}{t('perHour')} · ₹{m.pricePerDay}{t('perDay')}</div>
+            <div className="machine-card-body">
+              <h3 style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                {m.name} {m.rating >= 4.8 && <Trophy size={14} color="#E65100" />}
+              </h3>
+              <div className="machine-meta" style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span><IndianRupee size={14} />{m.pricePerHour}{t('perHour')}</span>
+                  <span><IndianRupee size={14} />{m.pricePerDay}{t('perDay')}</span>
+                </div>
+                <div style={{ color: 'var(--text-secondary)', fontSize: '0.85rem' }}>
+                  Buy: <IndianRupee size={12} />{m.buyPrice?.toLocaleString()}
+                </div>
+              </div>
+              <div className="machine-info">
+                <span><MapPin size={14} />{m.distance} {t('km')} · {m.location}</span>
+                <span><Star size={14} fill="#f59e0b" color="#f59e0b" />{m.rating}</span>
+              </div>
+              <button 
+                className="btn-book" 
+                disabled={!m.available}
+                style={!m.available ? { background: '#f3f4f6', color: '#9ca3af', cursor: 'not-allowed' } : {}}
+                onClick={() => setSelected(m)}
+              >
+                {t('book')}
+              </button>
+            </div>
           </div>
-          <div className="actions">
-            <span className={`tag ${m.available ? 'tag-green' : 'tag-red'}`}>{m.available ? t('available') : t('unavailable')}</span>
-            {m.available && <button className="btn btn-primary btn-sm" style={{ marginTop: 8 }} onClick={() => setSelected(m)}>{t('book')}</button>}
-          </div>
-        </div>
-      ))}
+        ))}
+      </div>
 
       {/* ═══ BOOKING MODAL WITH TIME SLOTS ═══ */}
       {selected && !showSuccess && (

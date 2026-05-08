@@ -5,6 +5,7 @@ export interface Machine {
   image: string;
   pricePerHour: number;
   pricePerDay: number;
+  buyPrice?: number;
   available: boolean;
   distance: number;
   rating: number;
@@ -63,10 +64,11 @@ export interface Video {
   title: string;
   thumbnail: string;
   duration: string;
-  category: 'machine-usage' | 'crop-tips' | 'general';
+  category: 'Crop Cultivation' | 'Organic Farming' | 'Drone Spraying' | 'Machinery Usage' | 'Pest Control' | 'Irrigation Methods' | 'Fertilizer Management' | 'Government Schemes' | 'Market Price Awareness';
   language: string;
   views: number;
   description: string;
+  youtubeUrl: string;
 }
 
 export interface Message {
